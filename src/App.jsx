@@ -1,27 +1,28 @@
-import React from 'react'
-import Navbar from './components/Navbar'
-import Footer from './components/Footer'
-import Home from './components/Home'
-import About from './components/About'
-import PortFolio from './components/PortFolio'
-import Experience from './components/Experience'
-import Contact from './components/Contact'
-import { Toaster } from 'react-hot-toast'
-function App() {
-  return (
-    <>
-    <div >
-      <Navbar/>
-      <Home/>
-      <About/>
-      <PortFolio/>
-      <Experience/>
-      <Contact/>
-      <Footer/>
-    </div>
-    <Toaster/>
-    </>
-  )
-}
+import { Toaster } from "react-hot-toast";
+import { ThemeProvider } from "./context/ThemeContext";
+import Marquee from "./components/Marquee";
+import Nav from "./components/Nav";
+import Hero from "./components/Hero";
+import About from "./components/About";
+import Experience from "./components/Experience";
+import Projects from "./components/Projects";
+import Contact from "./components/Contact";
+import Footer from "./components/Footer";
 
-export default App
+export default function App() {
+  return (
+    <ThemeProvider>
+      <Nav />
+      <main>
+        <Hero />
+        <Marquee />
+        <About />
+        <Experience />
+        <Projects />
+        <Contact />
+      </main>
+      <Footer />
+      <Toaster position="bottom-right" />
+    </ThemeProvider>
+  );
+}

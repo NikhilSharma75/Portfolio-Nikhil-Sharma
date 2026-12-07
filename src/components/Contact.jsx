@@ -1,93 +1,83 @@
 import axios from "axios";
-import React from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
+import { FaEnvelope, FaPhone, FaLocationDot, FaLinkedinIn, FaGithub } from "react-icons/fa6";
+import SectionHead from "./SectionHead";
+import { profile } from "../data";
 
-function Contact() {
-  const {
-    register,
-    handleSubmit,
+const reach = [
+  { icon: FaEnvelope, label: "Email", value: profile.email, href: "mailto:" + profile.email, hue: "blue" },
+  { icon: FaPhone, label: "Phone", value: profile.phone, href: "tel:" + profile.phone.replace(/-/g, ""), hue: "mint" },
+  { icon: FaLinkedinIn, label: "LinkedIn", value: "nikhil-sharma", href: profile.linkedin, hue: "cyan" },
+  { icon: FaGithub, label: "GitHub", value: "NikhilSharma75", href: profile.github, hue: "gold" },
+  { icon: FaLocationDot, label: "Location", value: profile.location, hue: "blue" },
+];
 
-    formState: { errors },
-  } = useForm();
+function ReachCard({ icon: Icon, label, value, href, hue }) {
+  const body = (
+    <>
+      <span className="reach__icon"><Icon aria-hidden="true" /></span>
+      <span><span className="reach__label">{label}</span><span className="reach__value">{value}</span></span>
+    </>
+  );
+  return href ? (
+    <a className="card reach" data-hue={hue} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{body}</a>
+  ) : (
+    <div className="card reach" data-hue={hue}>{body}</div>
+  );
+}
+
+export default function Contact() {
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
 
   const onSubmit = async (data) => {
-    const userInfo = {
-      name: data.name,
-      email: data.email,
-      message: data.message,
-    };
     try {
-      await axios.post("https://getform.io/f/akkgjwqa", userInfo);
-      toast.success("Your message has been sent");
-    } catch (error) {
-      console.log(error);
-      toast.error("Something went wrong");
+      await axios.post("https://getform.io/f/akkgjwqa", data);
+      toast.success("Message sent. I'll reply by email.");
+      reset();
+    } catch (err) {
+      toast.error("Message not sent. Check your connection and try again.");
     }
   };
+
   return (
-    <>
-      <div
-        name="Contact"
-        className="max-w-screen-2xl container mx-auto px-4 md:px-20 my-16"
-      >
-        <h1 className="text-3xl font-bold mb-4">Contact me</h1>
-        <span>Please fill out the form below to contact me</span>
-        <div className=" flex flex-col items-center justify-center mt-5">
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-             action="https://getform.io/f/akkgjwqa"
-             method="POST"
-            className="bg-slate-200 w-96 px-8 py-6 rounded-xl"
-          >
-            <h1 className="text-xl font-semibold mb-4">Send Your Message</h1>
-            <div className="flex flex-col mb-4">
-              <label className="block text-gray-700">FullName</label>
-              <input
-                {...register("name", { required: true })}
-                className="shadow rounded-lg appearance-none border  py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                id="name"
-                name="name"
-                type="text"
-                placeholder="Enter your fullname"
-              />
-              {errors.name && <span>This field is required</span>}
-            </div>
-            <div className="flex flex-col mb-4">
-              <label className="block text-gray-700">Email Address</label>
-              <input
-                {...register("email", { required: true })}
-                className="shadow rounded-lg appearance-none border  py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                id="email"
-                name="email"
-                type="text"
-                placeholder="Enter your email address"
-              />
-              {errors.email && <span>This field is required</span>}
-            </div>
-            <div className="flex flex-col mb-4">
-              <label className="block text-gray-700">Message</label>
-              <textarea
-                {...register("message", { required: true })}
-                className="shadow rounded-lg appearance-none border  py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                id="message"
-                name="message"
-                type="text"
-                placeholder="Enter your Query"
-              />
-              {errors.message && <span>This field is required</span>}
-            </div>
-            <button
-              type="submit"
-              className="bg-black text-white rounded-xl px-3 py-2 hover:bg-slate-700 duration-300"
-            >
-              Send
+    <section id="contact" className="section section--tint">
+      <div className="wrap">
+        <SectionHead title="Let's build something">
+          I'm open to full stack roles and freelance projects. Send a message and I'll reply by email.
+        </SectionHead>
+        <div className="contact">
+          <div className="reach-list">
+            {reach.map((r) => <ReachCard key={r.label} {...r} />)}
+          </div>
+          <form className="card form" data-hue="blue" onSubmit={handleSubmit(onSubmit)} noValidate>
+            <label className="field">
+              <span>Full name</span>
+              <input type="text" autoComplete="name" aria-invalid={!!errors.name}
+                {...register("name", { required: "Enter your name" })} />
+              {errors.name && <em role="alert">{errors.name.message}</em>}
+            </label>
+            <label className="field">
+              <span>Email address</span>
+              <input type="email" autoComplete="email" aria-invalid={!!errors.email}
+                {...register("email", {
+                  required: "Enter your email address",
+                  pattern: { value: /^\S+@\S+\.\S+$/, message: "Enter a valid email address, like name@example.com" },
+                })} />
+              {errors.email && <em role="alert">{errors.email.message}</em>}
+            </label>
+            <label className="field">
+              <span>Message</span>
+              <textarea rows="5" aria-invalid={!!errors.message}
+                {...register("message", { required: "Write a message" })} />
+              {errors.message && <em role="alert">{errors.message.message}</em>}
+            </label>
+            <button className="btn btn--primary" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Sending…" : "Send message"}
             </button>
           </form>
         </div>
       </div>
-    </>
+    </section>
   );
 }
-
-export default Contact;

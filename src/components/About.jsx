@@ -1,51 +1,49 @@
-import React from "react";
+import useInView from "../hooks/useInView";
+import useTilt from "../hooks/useTilt";
+import SectionHead from "./SectionHead";
+import Stat from "./Stat";
+import { profile, education, skills, stats } from "../data";
 
-function About() {
+
+
+function SkillCard({ group, hue, items, delay }) {
+  const tilt = useTilt(5);
   return (
-    <div
-      name="About"
-      className="max-w-screen-2xl container mx-auto px-4 md:px-20 my-20"
-    >
-      <div>
-        <h1 className="text-3xl font-bold mb-5">About</h1>
-        <p className="text-lg">
-          Hello, I'm Nikhil Sharma, a passionate Full Stack developer with a keen eye for MERN
-          Stack .  I strive to create impactful and visually stunning Software solutions
-          that leave a lasting impression.
-        </p>
-        <br />
-        <h1 className="text-red-600 font-semibold text-2xl">
-          Education & Training
-        </h1>
-        <br/>
-        <span className="text-lg font-semibold">
-          B.E(ECE),Chandigarh College of Engineering and Technology Affiliated to Punjab University, 2020-2024
-          <br/>
-          
-        <p>  Industrial Training ,
-          CS infotech (Chandigarh) , January 2024 - July 2024 , Full Stack Development
-    </p>
-        </span>
-        <br />
-        <h1 className="text-red-600 font-semibold text-2xl">
-          Skills & Expertise
-        </h1>
-        <br/>
-        <span>
-            <ol className="text-lg">
-                <li> Proficient in Javascript</li>
-        <li>Experienced with Mern Stack Development </li>
-        <li>Strong grasp of React and Nodejs</li>
-         <li> Excellent problem-solving skills</li>
-         <li> Effective communicator and collaborator</li>
-          </ol>
-        </span>
-        <br />
-       <hr/>
-      </div>
-    </div>
-    
+    <article className="card skill tilt" data-hue={hue} style={{ "--d": delay + "ms" }} {...tilt}>
+      <h3 className="skill__title">{group}</h3>
+      <ul className="chips">
+        {items.map((it) => <li className="chip" key={it}>{it}</li>)}
+      </ul>
+    </article>
   );
 }
 
-export default About;
+
+
+export default function About() {
+  const [ref, seen] = useInView(0.1);
+  return (
+    <section id="about" className="section">
+      <div className="wrap">
+        <SectionHead title="Built on signals, shipped as software">
+          {profile.summary}
+        </SectionHead>
+
+        <div className="stats">
+          {stats.map((s) => <Stat key={s.label} {...s} />)}
+        </div>
+
+        <div className={"about" + (seen ? " about--in" : "")} ref={ref}>
+          <article className="card edu" data-hue="gold">
+            <h3 className="skill__title">Education</h3>
+            <p className="edu__degree">{education.degree}</p>
+            <p>{education.school}</p>
+            <p className="muted">{education.place}, {education.years}</p>
+            <p className="edu__cgpa">CGPA {education.cgpa}</p>
+          </article>
+          {skills.map((s, i) => <SkillCard key={s.group} {...s} delay={i * 90} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
